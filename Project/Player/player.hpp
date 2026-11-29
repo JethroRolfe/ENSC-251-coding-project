@@ -82,8 +82,8 @@ public:
     //End screen stats
     [[nodiscard]] int getWorstRound() const;
 
-protected:
     //Reads an int from cin between min and max, asking again on invalid input
+    //(public so GameManager and main can use it for menus)
     static int readInt(int min, int max);
 
 private:

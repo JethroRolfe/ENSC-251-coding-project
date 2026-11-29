@@ -75,8 +75,7 @@ public:
     void clear();
 
     //Prints the hand as [?] [?] [?] [?]; in easy mode the known cards are revealed
-    // void printHidden(std::ostream &outs, bool easyMode = false) const; // original version
-    void printHidden(std::ostream &outs, bool easyMode) const; // ayden's version
+    void printHidden(std::ostream &outs, bool easyMode) const;
 
     //Prints all four cards at the end of the round
     void printRevealed(std::ostream &outs) const;

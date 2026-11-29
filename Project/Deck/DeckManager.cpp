@@ -35,9 +35,9 @@ int DeckManager::getDeckSize() const {return rankSize * suitSize + numJokers;}
 
 //---------------------------------------------------------------------------------
 
-//Empties both piles, builds a new shuffled draw pile with genDeck(),
-//then flips the top card to start the discard pile. If that card is a Power
-//card it is placed back in the deck and another card is turned over (rules: Set-up).
+//Empties both piles, builds a new shuffled draw pile with genDeck(), then flips
+//the top card to start the discard pile. If the top card is a Power card the draw
+//pile is reshuffled first, so the first discard is never a Power card (rules: Set-up).
 void DeckManager::startNewRound() {
     drawPile.clear();
     discardPile.clear();

@@ -49,6 +49,7 @@ Card PlayHand::replaceCard(int pos, int whichTemp) {
     Card toDiscard = cards[pos - 1]; // temp card to return
     cards[pos - 1] = cards[HAND_SIZE - 1 + whichTemp];
     tempUsed[whichTemp - 1] = false; // it becomes an open slot by name
+    known[pos - 1] = true; // the player has seen the card they swapped in
     return toDiscard; // return old card to the discard pile
 }
 
@@ -105,6 +106,11 @@ void PlayHand::swapPositions(int posA, int posB) {
         Card tempForSwap = cards[posA - 1];
         cards[posA - 1] = cards[posB - 1];
         cards[posB - 1] = tempForSwap;
+
+        // the known flags move with the cards
+        bool tempKnown = known[posA - 1];
+        known[posA - 1] = known[posB - 1];
+        known[posB - 1] = tempKnown;
     }
     return;
 }
@@ -142,6 +148,7 @@ void PlayHand::clear() {
     }
     for (int j = 0; j < TEMP_SIZE; j++) {
        tempUsed[j] = false; // reset both temp to not used
+       tempFrom[j] = DeckChoice::DrawPile; // reset where both temp cards came from
     }
     for (int k = 0; k < HAND_SIZE; k++) {
        known[k] = false; // reset all hand to not known
