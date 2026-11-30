@@ -13,7 +13,7 @@ using namespace std; // use shortcuts no std::
 
 // numbers that control how the bot plays
 static const int lowCard = 5;      // a card worth 5 or less is worth keeping
-static const int guessUnknown = 6; // what we guess a card we havent seen is worth
+static const int guessUnknown = 6; // what we guess a card we haven't seen is worth
 static const int knockLimit = 15;  // knock when the guessed hand total is this or less
 
 // constructor with the bots name
