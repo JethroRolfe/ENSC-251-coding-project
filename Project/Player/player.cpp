@@ -1,6 +1,9 @@
 // created by ayden on 11/23/2026
 
 #include "player.hpp"
+#include <iostream>
+#include <sstream>
+#include <cstdlib>
 using namespace std;
 
 // public
@@ -52,25 +55,30 @@ bool Player::isBot() const {
 // input functions with cin
 
 //Asks the player to draw from the draw pile or the discard pile
+// 1 = discard pile, 2 = draw pile (same as the doc)
 DeckChoice Player::whichDeck(const Card &topDiscard) {
-    cout << "take a card from the stock pile (1) or discard pile (2)?\n";
+    cout << "Top of the discard pile: " << topDiscard << "\n"
+         << "Press 1 to draw from the discard pile, press 2 to draw from the draw pile.\n";
     int deckChoice = Player::readInt(1, 2);
     if (deckChoice == 1) {
-        return DeckChoice::DrawPile;
+        return DeckChoice::DiscardPile;
     }
     else {
-        return DeckChoice::DiscardPile;
+        return DeckChoice::DrawPile;
     }
 }
 
 //Asks which position (1-4) to swap the drawn card into, or 0 to discard it.
 //mustReplace = true (card from the discard pile): 0 is not allowed.
 int Player::swapCardPos(const Card &drawn, bool mustReplace) {
-    cout  << "swap with which position? (1, 2, 3, 4, 0 to discard)\n";
+    cout << "You are holding: " << drawn << "\n";
     if (!mustReplace) {
+        cout << "Enter 1-4 to replace that card in your hand, or 0 to discard it.\n";
         return readInt(0, 4);
     }
     else {
+        cout << "This card came from the discard pile, so it must replace one of your cards.\n"
+             << "Enter 1-4 to replace that card in your hand.\n";
         return readInt(1, 4);
     }
 }
@@ -83,25 +91,32 @@ int Player::swapCardWith() {
 
 //Asks for one of the player's positions 1-4 (Peek, Swap, reordering)
 int Player::choosePosition(const std::string &prompt) {
-    cout << "which position would you like to " << prompt << "? (1, 2, 3, or 4)\n";
+    cout << prompt << "\n";
     return Player::readInt(1, 4);
 }
 
 //Swap: asks which other player to swap with; returns their index
 // ayden: assumes player array indexed from 0 to numPlayers
+// menu shows 1 to numPlayers, so 1 is subtracted to get the index
 int Player::chooseOpponent(Player **players, int numPlayers, int self) {
-    cout << "which opponent would you like to to swap with?\n";
+    cout << "Which opponent would you like to swap with?\n";
     for (int p = 0; p < numPlayers; p++) {
-        cout << "(" << p + 1 << ") " << players[p]->getName() << endl;
+        if (p != self && !players[p]->getIsOut()) {
+            cout << "(" << p + 1 << ") " << players[p]->getName() << endl;
+        }
     }
 
-    int oppToSwap = Player::readInt(1, numPlayers);
-    if (oppToSwap != self) {
-        return oppToSwap;
-    }
-    else {
-        cout << "error: you may not swap cards with yourself.\n";
-        return Player::chooseOpponent(players, numPlayers, self);
+    while (true) {
+        int index = Player::readInt(1, numPlayers) - 1; // menu number to array index
+        if (index == self) {
+            cout << "error: you may not swap cards with yourself.\n";
+        }
+        else if (players[index]->getIsOut()) {
+            cout << "error: that player is out of the game.\n";
+        }
+        else {
+            return index;
+        }
     }
 }
 
@@ -118,9 +133,10 @@ bool Player::askYesNo(const std::string &question) {
 }
 
 //Asks if the player knocks (ends the round) at the end of their turn
+// 1 = end turn, 2 = knock (same as the doc)
 bool Player::knock() {
-    string knockQuestion = "end of turn. would you like to knock?";
-    return askYesNo(knockQuestion);
+    cout << "Press 1 to end your turn or press 2 to knock (calling for the end of the round).\n";
+    return readInt(1, 2) == 2;
 }
 
 // scoring
@@ -167,21 +183,29 @@ int Player::getWorstRound() const {
     return worstRound;
 }
 
-// protected
+// input helper
 
-// helper function that checks for valid indices
+//Reads an int from cin between min and max, asking again on invalid input
+// reads a whole line so letters, empty input and "2 abc" are rejected
 int Player::readInt(int min, int max) {
-    int input;
+    string line;
     while (true) { // repeat until return
-        cin >> input;
-        if (cin.fail()) {
-            cout << "error: input must be an integer, please try again.";
-            cin.clear();
-            cin.ignore(100, '\n');
+        cout << "> ";
+        if (!getline(cin, line)) {
+            cout << "\nInput closed. Exiting the game.\n";
+            exit(0);
+        }
+
+        stringstream ss(line);
+        int input;
+        char extra;
+        if (!(ss >> input) || (ss >> extra)) {
+            cout << "error: input must be a whole number between " << min << " and " << max
+                 << ". please try again.\n";
         }
         else if (input < min || input > max) {
-            cout << "erorr: input must be an integer between " << min << " and " << max << 
-            ". please try again.\n";
+            cout << "error: input must be a whole number between " << min << " and " << max
+                 << ". please try again.\n";
         }
         else {
             return input;

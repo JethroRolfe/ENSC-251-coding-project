@@ -2,8 +2,8 @@
 // Created by Jet on 11/24/2026.
 //
 #include "GameRules.hpp"
-#include "DeckManager.hpp"
-#include "player.hpp"
+#include "../Deck/DeckManager.hpp"
+#include "../Player/player.hpp"
 
 //powerCardsOn = false for the minimum game
 GameRules::GameRules(bool powerCardsOn) : usePowers(powerCardsOn) {}
@@ -44,6 +44,12 @@ void GameRules::drawFromDraw(Player **players, int numPlayers, int current, Deck
 //Default: a normal card, which is replaced or discarded.
 void GameRules::whatPowerCard(const Card &card, Player **players, int numPlayers, int current,
     DeckManager &decks) const {
+    //shows which power card was drawn
+    if (card.isFaceCard()) {
+        std::cout << players[current]->getName() << " drew " << card << ". ";
+        explainCard(card, std::cout);
+    }
+
     switch (static_cast<Rank>(card.getRank())) {
         case Rank::Jack:
             peek(*players[current]);
@@ -102,7 +108,7 @@ void GameRules::explainCard(const Card &card, std::ostream &outs) const {
             explainDrawTwo(outs);
             break;
         default:
-            outs << card << " is not a power card. Value is:  " << card.rankValue() << "\n";
+            outs << card << " is not a power card. Value is: " << card.rankValue() << "\n";
             break;
     }
 }

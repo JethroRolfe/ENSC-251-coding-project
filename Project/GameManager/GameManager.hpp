@@ -1,5 +1,6 @@
 //
 // Created by Jet on 11/7/2026.
+// Edited by Dimitris on 11/28/2026: added the round limit and helper functions
 //
 // GameManager: manages the game. Decides whose turn it is, the winner, and setup.
 // Owns the players, the DeckManager and the GameRules.
@@ -13,13 +14,17 @@
 //    their cards once.
 //  - Knocking: only at the end of your own turn; after a knock every other player
 //    has one more turn, then the round ends.
+//  - Minimum viable game (submitted doc): the game lasts a fixed number of rounds
+//    (DEFAULT_ROUND_LIMIT = 4) and the lowest total wins. roundLimit = 0 means no
+//    round limit (play until the score limit).
 //  - A player whose total reaches scoreLimit is out; the last player in wins.
 //    With 2 players the game ends as soon as one is out; if both pass the limit in
-//    the same round, the lower total wins.
+//    the same round, the lower total wins. Equal totals are a tie.
 //
 #ifndef PROJECT_GAMEMANAGER_HPP
 #define PROJECT_GAMEMANAGER_HPP
 
+#include <string>
 #include "../Player/player.hpp"
 #include "../Deck/DeckManager.hpp"
 #include "GameRules.hpp"
@@ -29,6 +34,7 @@ public:
     static const int MIN_PLAYERS = 2;
     static const int MAX_PLAYERS = 6;       // official rules allow 2-6
     static const int DEFAULT_SCORE_LIMIT = 100;
+    static const int DEFAULT_ROUND_LIMIT = 4; // minimum viable game: 4 rounds
 
     //powerCardsOn = false for the minimum game
     explicit GameManager(bool powerCardsOn = false);
@@ -41,7 +47,8 @@ public:
 
     GameManager &operator=(const GameManager &) = delete;
 
-    //Sets up the game: number of players, names, and if each one is a bot
+    //Sets up the game: number of players, names, if they are a bot or not,
+    //how the game ends, easy mode
     void setup();
 
     //Main loop: runs rounds until the game ends, then displays the winner
@@ -51,6 +58,11 @@ public:
     void setScoreLimit(int limit);
 
     [[nodiscard]] int getScoreLimit() const;
+
+    //Number of rounds before the game ends (0 = no limit, play to the score limit)
+    void setRoundLimit(int limit);
+
+    [[nodiscard]] int getRoundLimit() const;
 
 private:
     Player **players;        // array of players (2 in the minimum game), Player or Bot
@@ -63,7 +75,12 @@ private:
     int round;               // current round number
     int turnsThisRound;      // used to tell if it is a player's first turn of the round
     int scoreLimit;          // score that, if reached, kicks a player from the game
+    int roundLimit;          // rounds before the game ends (0 = no limit)
     bool easyMode;           // "For Younger Players": known cards are shown
+    bool knockedOnFirstTurn; // true if this round's knock happened on the knocker's first turn
+
+    //Plays one full round: startRound(), turns until the knock comes back around, endRound()
+    void playRound();
 
     //Calls startNewRound() and deal(), offers the shuffle request, then publicly
     //shows everyone's peek at their outer cards (positions 1 and 4)
@@ -90,11 +107,21 @@ private:
     //Collects every card from the hands (the piles are rebuilt by startNewRound)
     void collectCards();
 
-    //True when only one player is not out (or none, if both went out together)
+    //True when only one player is not out (or none, if both went out together),
+    //or when the round limit has been reached
     [[nodiscard]] bool isGameOver() const;
 
     //Prints who won and some stats: placements, scores, worst round
     void displayWinner() const;
+
+    //Number of players who are not out
+    [[nodiscard]] int activePlayers() const;
+
+    //Prints every player's total score
+    void printScores() const;
+
+    //Waits for the player to press Enter (gives control to the next player)
+    static void waitForEnter(const std::string &message);
 };
 
 #endif //PROJECT_GAMEMANAGER_HPP
