@@ -102,7 +102,7 @@ void GameRules::explainCard(const Card &card, std::ostream &outs) const {
             explainDrawTwo(outs);
             break;
         default:
-            outs << card << " is not a power card. Value is: TODO\n";
+            outs << card << " is not a power card. Value is:  " << card.rankValue() << "\n";
             break;
     }
 }

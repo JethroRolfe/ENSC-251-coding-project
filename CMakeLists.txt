@@ -24,7 +24,8 @@ add_executable(ENSC_251_coding_project
         Project/Player/Bot.cpp
         Project/Player/Bot.hpp
         Project/Player/player.hpp
-        Project/Player/PlayHand.hpp)
+        Project/Player/PlayHand.hpp
+        Project/GameManager/GameRules.cpp)
 
 # Tests (doctest): run the ProjectTests configuration
 add_executable(ProjectTests
