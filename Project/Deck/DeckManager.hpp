@@ -22,6 +22,10 @@ public:
     static const int RANK_SIZE_Full_Game = 13;    // Ace to King
     static const int NUM_JOKERS = 2;
 
+    // Added for Deckmanager tests
+    [[nodiscard]] int getDrawPileSize() const { return drawPile.getNumCards(); }
+    [[nodiscard]] int getDiscardSize()  const { return discardPile.getNumCards(); }
+
     //powerCards = false for the minimum game (42 cards)
     explicit DeckManager(bool powerCards = false);
 
