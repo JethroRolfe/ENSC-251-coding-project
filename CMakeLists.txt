@@ -25,7 +25,11 @@ add_executable(ENSC_251_coding_project
         Project/Player/Bot.hpp
         Project/Player/player.hpp
         Project/Player/PlayHand.hpp
-        Project/GameManager/GameRules.cpp)
+        Project/GameManager/GameRules.cpp
+        Project/Tests/GameManager/GameMangerTests.cpp
+        Project/Tests/GameManager/GameRulesTest.cpp
+        Project/Tests/Player/playerTest.cpp
+        Project/Tests/Player/PlayHandTest.cpp)
 
 # Tests (doctest): run the ProjectTests configuration
 add_executable(ProjectTests
@@ -37,5 +41,8 @@ add_executable(ProjectTests
         Project/Deck/Card/card.cpp
         Project/Deck/deck.cpp
         Project/Deck/DeckManager.cpp
-        Project/Player/PlayHand.cpp)
+        Project/Player/PlayHand.cpp
+        Project/Tests/GameManager/GameMangerTests.cpp
+        Project/Tests/Player/playerTest.cpp
+        Project/Tests/Player/PlayHandTest.cpp)
 target_include_directories(ProjectTests PRIVATE Project/Tests)

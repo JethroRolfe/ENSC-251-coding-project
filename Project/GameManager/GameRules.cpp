@@ -7,7 +7,6 @@
 
 //powerCardsOn = false for the minimum game
 GameRules::GameRules(bool powerCardsOn) : usePowers(powerCardsOn) {}
-
 bool GameRules::powerCardsOn() const {
     return usePowers;
 }

@@ -8,6 +8,17 @@
 #include <sstream>
 #include <vector>
 
+/*
+TEST_CASE("Name of What is being Tested") {
+    SUBCASE("Each Part of what is being Tested") {
+       Do Test code
+            INFO(value);    //shows the values in the test output for debugging, main for loops
+            CHECK(bool (result == expected));
+        }
+    }
+}
+*/
+
 // _____________________________________________________________________________
 // Constructor and deck size
 // _____________________________________________________________________________
