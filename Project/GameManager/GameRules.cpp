@@ -226,3 +226,4 @@ void GameRules::placeTempCards(Player &player, DeckManager &decks) const {
         else decks.discard(hand.replaceCard(pos, which));
     }
 }
+

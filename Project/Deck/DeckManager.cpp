@@ -114,7 +114,15 @@ void DeckManager::printDiscard(std::ostream &outs) const {
     else { outs << "Empty Discard Pile" << "\n"; }
 }
 
+//Added for tests
+void DeckManager::AddFromPile(const Card &c) {
+    drawPile.addCard(c);
+}
 
+//Returns the top card of the draw pile without removing it
+Card DeckManager::peekAtDraw() const {
+    return drawPile.peekTopCard();
+}
 
 
 

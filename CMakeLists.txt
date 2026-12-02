@@ -42,7 +42,13 @@ add_executable(ProjectTests
         Project/Deck/deck.cpp
         Project/Deck/DeckManager.cpp
         Project/Player/PlayHand.cpp
+        Project/Player/player.cpp
+        Project/Player/Bot.cpp
+        Project/GameManager/GameRules.cpp
+        Project/GameManager/GameManager.cpp
         Project/Tests/GameManager/GameMangerTests.cpp
+        Project/Tests/GameManager/GameRulesTest.cpp
         Project/Tests/Player/playerTest.cpp
-        Project/Tests/Player/PlayHandTest.cpp)
+        Project/Tests/Player/PlayHandTest.cpp
+        Project/Tests/Player/BotTest.cpp)
 target_include_directories(ProjectTests PRIVATE Project/Tests)

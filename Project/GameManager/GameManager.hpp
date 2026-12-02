@@ -64,6 +64,9 @@ public:
 
     [[nodiscard]] int getRoundLimit() const;
 
+    // Added for GameManager tests
+    [[nodiscard]] int getPlayerCount() const { return numPlayers; }
+
 private:
     Player **players;        // array of players (2 in the minimum game), Player or Bot
     int numPlayers;          // number of players

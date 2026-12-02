@@ -59,6 +59,10 @@ public:
     //Returns the top card of the discard pile without removing it
     [[nodiscard]] Card peekAtDiscard() const;
 
+    // Added for tests: puts c on top of the draw pile
+    Card peekAtDraw() const;
+    void AddFromPile(const Card &c);
+
     [[nodiscard]] bool discardIsEmpty() const;
 
     //Places a card face up on the discard pile
