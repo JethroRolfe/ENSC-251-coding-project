@@ -52,3 +52,17 @@ add_executable(ProjectTests
         Project/Tests/Player/PlayHandTest.cpp
         Project/Tests/Player/BotTest.cpp)
 target_include_directories(ProjectTests PRIVATE Project/Tests)
+
+add_executable(GameWithUi
+        Project/UI/ENSC251_Project_UI.cpp
+        Project/UI/UserInterfaceElements.cpp
+        Project/UI/UserInterfaceElements.h
+        Project/Deck/Card/card.cpp
+        Project/Deck/deck.cpp
+        Project/Deck/DeckManager.cpp
+        Project/Player/PlayHand.cpp
+        Project/Player/player.cpp
+        Project/Player/Bot.cpp
+        Project/GameManager/GameRules.cpp
+        Project/GameManager/GameManager.cpp)
+target_include_directories(GameWithUi PRIVATE Project/UI)
