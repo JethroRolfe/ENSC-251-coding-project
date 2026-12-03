@@ -1,8 +1,7 @@
-// created by ayden on 11/23/2026
+// created by ` on 11/23/2026
 
 // for the following code:
-// i am assuming pos is 1-4 not the actual indices 0-3
-// please change if it doesnt work. - ayden
+// assuming pos is 1-4 not the actual indices 0-3
 
 #include "PlayHand.hpp"
 using namespace std;
@@ -54,7 +53,6 @@ Card PlayHand::replaceCard(int pos, int whichTemp) {
 }
 
 //Removes the card in temp 1 or temp 2 so it can be discarded.
-// ayden: assumes whichTemp is indexed 1-2 not 0-1
 //Not allowed if it came from the discard pile (mustReplace).
 Card PlayHand::takeTemp(int whichTemp) {
     // fails if it came straight from discard
@@ -73,8 +71,6 @@ bool PlayHand::hasTemp(int whichTemp) const {
 }
 
 //True if the temp card came from the discard pile and must be swapped in
-// ayden: assumes whichTemp is indexed 1-2 not 0-1
-
 bool PlayHand::mustReplace(int whichTemp) const {
     if(tempFrom[whichTemp - 1] == DeckChoice::DiscardPile) {
         return true;
@@ -90,7 +86,6 @@ const Card* PlayHand::peekCard(int pos) const {
 }
 
 //Returns the card in temp 1 or temp 2, nullptr if empty
-// ayden: assumes whichTemp is indexed 1-2 not 0-1
 const Card* PlayHand::peekTemp(int whichTemp) const {
     if (tempUsed[whichTemp - 1]) {
         return &cards[HAND_SIZE - 1 + whichTemp];
@@ -136,7 +131,6 @@ bool PlayHand::isKnown(int pos) const {
     }
 }
 
-// ayden: some kind of inverse operation? thats how i interpreted it
 void PlayHand::setKnown(int pos, bool isKnown) {
     known[pos - 1] = isKnown;
 }
