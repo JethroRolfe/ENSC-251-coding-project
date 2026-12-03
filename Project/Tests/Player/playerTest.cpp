@@ -27,98 +27,73 @@ TEST_CASE("Name of What is being Tested") {
 
 // _____________________________________________________________________________
 // Constructor(s) and destructor
+// named constructor tested in getName, default constructor tested in all other cases.
 // _____________________________________________________________________________
-
-Player defaultPlayer; // p2 . Nothing to test for now
-Player namedPlayer("p1"); // p1. Nothing to test for now
 
 // _____________________________________________________________________________
 // getName
 // _____________________________________________________________________________
 TEST_CASE("getName") {
-    SUBCASE("named") {
-        std::string getNameTest = namedPlayer.getName();
-        INFO(getNameTest);
-        CHECK(getNameTest == "p1");
-    }
+    Player player("pubert");
+    std::string getNameTest = player.getName();
+    INFO(getNameTest);
+    CHECK(getNameTest == "pubert");
 }
 // _____________________________________________________________________________
 // setName
 // _____________________________________________________________________________
 TEST_CASE("setName") {
-    SUBCASE("default") {
-        defaultPlayer.setName("p2");
-        INFO(defaultPlayer.getName());
-        CHECK(defaultPlayer.getName() == "p2");
-    }
-    SUBCASE("named") {
-        namedPlayer.setName("p1upd");
-        INFO(namedPlayer.getName());
-        CHECK(namedPlayer.getName() == "p1upd");
-    }
+    Player player{};
+    player.setName("pubert");
+    INFO(player.getName());
+    CHECK(player.getName() == "pubert");
 }
 // _____________________________________________________________________________
 // getHand
 // _____________________________________________________________________________
 TEST_CASE("getHand") {
-    SUBCASE("default") {
-        defaultPlayer.getHand().printRevealed(std::cout);
-    }
-    SUBCASE("named") {
-        namedPlayer.getHand().printRevealed(std::cout);
-    }
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
+    player.getHand().printRevealed(std::cout);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // getHand + const getHand
 // _____________________________________________________________________________
 TEST_CASE("const getHand") {
-    SUBCASE("default") {
-        const Player& constp2ref = defaultPlayer; // create const reference
-        constp2ref.getHand().printRevealed(std::cout);
-    }
-    SUBCASE("named") {
-        const Player& constp1ref = namedPlayer; // repeat for named player
-        constp1ref.getHand().printRevealed(std::cout);
-    }
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
+    const Player& constPlayerRef = player; // create const reference
+    constPlayerRef.getHand().printRevealed(std::cout);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // getTotalScore
 // _____________________________________________________________________________
 TEST_CASE("getTotalScore") {
-    SUBCASE("default") {
-        CHECK(defaultPlayer.getTotalScore() == 0);
-    }
-    SUBCASE("named") {
-        CHECK(namedPlayer.getTotalScore() == 0);
-    }
+    Player player{};
+    CHECK(player.getTotalScore() == 0);
 }
 // _____________________________________________________________________________
 // getIsOut
 // _____________________________________________________________________________
 TEST_CASE("isOut") {
-    SUBCASE("default") {
-        CHECK_FALSE(defaultPlayer.getIsOut());
-    }
-    SUBCASE("named") {
-        CHECK_FALSE(namedPlayer.getIsOut());
-    }
+    Player player{};
+    CHECK_FALSE(player.getIsOut());
 }
 // _____________________________________________________________________________
 // isBot
 // _____________________________________________________________________________
 TEST_CASE("isBot") {
-    SUBCASE("default") {
-        CHECK_FALSE(defaultPlayer.isBot());
-    }
-    SUBCASE("named") {
-        CHECK_FALSE(namedPlayer.isBot());
-    }
+    Player player{};
+    CHECK_FALSE(player.isBot());
 }
 // _____________________________________________________________________________
 // whichDeck
-// whole test uses defaultPlayer
 // _____________________________________________________________________________
 TEST_CASE("whichDeck") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
 
     Card topDiscard{};
     std::streambuf* originalStream = std::cin.rdbuf(); // displace original cin.rdbuf()
@@ -126,90 +101,101 @@ TEST_CASE("whichDeck") {
     SUBCASE("1: discard pile") {
         std::istringstream fakeInput("1\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.whichDeck(topDiscard) == DeckChoice::DiscardPile);
+        CHECK(player.whichDeck(topDiscard) == DeckChoice::DiscardPile);
     }
 
     SUBCASE("2: draw pile") {
         std::istringstream fakeInput("2\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.whichDeck(topDiscard) == DeckChoice::DrawPile);
+        CHECK(player.whichDeck(topDiscard) == DeckChoice::DrawPile);
     }
 
     SUBCASE("invalid input: prompt again") {
         std::istringstream fakeInput("3\n2\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.whichDeck(topDiscard) == DeckChoice::DrawPile);
+        CHECK(player.whichDeck(topDiscard) == DeckChoice::DrawPile);
     }
 
     std::cin.rdbuf(originalStream); // revert back to original cin.rdbuf()
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // swapCardPos
 // _____________________________________________________________________________
 TEST_CASE("swapCardPos") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
     Card card{};
     std::streambuf* originalStream = std::cin.rdbuf(); // displace original cin.rdbuf()
 
     SUBCASE("!mustreplace (may discard) with 0 (discard)") {
         std::istringstream fakeInput("0\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.swapCardPos(card, false) == 0);
+        CHECK(player.swapCardPos(card, false) == 0);
     }
     SUBCASE("!mustreplace non discard case (input 1-4)") {
         std::istringstream fakeInput("1\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.swapCardPos(card, false) == 1);
+        CHECK(player.swapCardPos(card, false) == 1);
     }
     SUBCASE("mustreplace (no discard allowed. invalid input causes reprompt)") {
         std::istringstream fakeInput("0\n4\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.swapCardPos(card, true) == 4);
+        CHECK(player.swapCardPos(card, true) == 4);
     }
 
     std::cin.rdbuf(originalStream);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // swapCardWith
 // _____________________________________________________________________________
 TEST_CASE("swapCardWith") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
     std::streambuf* originalStream = std::cin.rdbuf(); // displace original cin.rdbuf()
 
     SUBCASE("valid input (1 or 2)") {
         std::istringstream fakeInput("1\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.swapCardWith() == 1);
+        CHECK(player.swapCardWith() == 1);
     }
     SUBCASE("invalid input (non 1 or 2)") {
         std::istringstream fakeInput("5\n2\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.swapCardWith() == 2);
+        CHECK(player.swapCardWith() == 2);
     }
 
     std::cin.rdbuf(originalStream);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // choosePosition
 // _____________________________________________________________________________
 TEST_CASE("choosePosition") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
     std::streambuf* originalStream = std::cin.rdbuf(); // displace original cin.rdbuf()
 
     SUBCASE("valid input (in [1, 4])") {
         std::istringstream fakeInput("3\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.choosePosition("enter a number between 1 and 4") == 3);
+        CHECK(player.choosePosition("enter a number between 1 and 4") == 3);
     }
     SUBCASE("invalid input (outside [1, 4])") {
         std::istringstream fakeInput("0\n2\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.choosePosition("enter a number between 1 and 4") == 2);
+        CHECK(player.choosePosition("enter a number between 1 and 4") == 2);
     }
 
     std::cin.rdbuf(originalStream);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // chooseOpponent
 // _____________________________________________________________________________
 TEST_CASE("chooseOpponent") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
     const int numPlayers = 3;
     const int self = 0;
     Player p1, p2, p3;
@@ -236,88 +222,104 @@ TEST_CASE("chooseOpponent") {
     }
 
     std::cin.rdbuf(originalStream);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // askYesNo
 // _____________________________________________________________________________
 TEST_CASE("askYesNo") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
     std::streambuf* originalStream = std::cin.rdbuf();
 
     SUBCASE("yes (1)") {
         std::istringstream fakeInput("1\n");
         std::cin.rdbuf(fakeInput.rdbuf());
-        CHECK(defaultPlayer.askYesNo("sample question") == true);
+        CHECK(player.askYesNo("sample question") == true);
     }
     SUBCASE("no (2)") {
         std::istringstream fakeInput("2\n");
         std::cin.rdbuf(fakeInput.rdbuf());
-        CHECK(defaultPlayer.askYesNo("sample question") == false);
+        CHECK(player.askYesNo("sample question") == false);
     }
 
     std::cin.rdbuf(originalStream);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // knock
 // _____________________________________________________________________________
 TEST_CASE("knock") {
+    std::streambuf *oldCout = std::cout.rdbuf(nullptr); // silence cout
+    Player player{};
     std::streambuf* originalStream = std::cin.rdbuf(); // displace original cin.rdbuf()
 
     SUBCASE("end turn (1)") {
         std::istringstream fakeInput("1\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.knock() == false);
+        CHECK(player.knock() == false);
     }
     SUBCASE("knock (2)") {
         std::istringstream fakeInput("2\n"); // create new istringstream
         std::cin.rdbuf(fakeInput.rdbuf()); // set to cin.rdbuf()
-        CHECK(defaultPlayer.knock() == true);
+        CHECK(player.knock() == true);
     }
 
     std::cin.rdbuf(originalStream);
+    std::cout.rdbuf(oldCout); //undo the silence on cout
 }
 // _____________________________________________________________________________
 // addScore
 // _____________________________________________________________________________
 TEST_CASE("addScore") {
+    Player player{};
     const int roundScore = 1;
-    defaultPlayer.addScore(roundScore);
-    CHECK(defaultPlayer.getTotalScore() == roundScore);
-    CHECK(defaultPlayer.getWorstRound() == roundScore);
+    player.addScore(roundScore);
+    CHECK(player.getTotalScore() == roundScore);
+    CHECK(player.getWorstRound() == roundScore);
 }
 // _____________________________________________________________________________
 // recordFirstTurnKnock
 // _____________________________________________________________________________
 TEST_CASE("recordFirstTurnKnock") {
+    Player player{};
     SUBCASE("koft = true, grace round") {
-        CHECK(defaultPlayer.recordFirstTurnKnock(true) == 0);
+        CHECK(player.recordFirstTurnKnock(true) == 0); // free knock
     }
     SUBCASE("koft = true beyond grace round") {
-        CHECK(defaultPlayer.recordFirstTurnKnock(true) == 2);
+        CHECK(player.recordFirstTurnKnock(true) == 0); // free knock
+        CHECK(player.recordFirstTurnKnock(true) == 2); // first non-free knock (knock 2)
     }
     SUBCASE("koft = false resets streak") {
-        CHECK(defaultPlayer.recordFirstTurnKnock(false) == 0);
+        CHECK(player.recordFirstTurnKnock(true) == 0); // free knock
+        CHECK(player.recordFirstTurnKnock(false) == 0); // reset counter
+        // if it wasn't reset then this should fail since firstTurnKnocks should ++
+        CHECK(player.recordFirstTurnKnock(true) == 0);
     }
 }
 // _____________________________________________________________________________
 // updateIsOut
 // _____________________________________________________________________________
 TEST_CASE("updateIsOut") {
-    defaultPlayer.addScore(2); // totalScore is now 3 (1 from addScore test + 2)
+    Player player{};
+    player.addScore(3); // totalScore is now 3
 
     SUBCASE("totalScore >= scoreLimit (player is out)") {
-        defaultPlayer.updateIsOut(3);
-        CHECK(defaultPlayer.getIsOut() == true);
+        player.updateIsOut(3); // 3 >= 3, player is out
+        CHECK(player.getIsOut() == true);
     }
     SUBCASE("totalScore < scoreLimit (player is not out)") {
-        defaultPlayer.updateIsOut(4);
-        CHECK(defaultPlayer.getIsOut() == false);
+        player.updateIsOut(4); // 3 not >= 4, player is not out
+        CHECK(player.getIsOut() == false);
     }
 }
 // _____________________________________________________________________________
 // getWorstRound
 // _____________________________________________________________________________
 TEST_CASE("getWorstRound") {
-    CHECK(defaultPlayer.getWorstRound() == 1);
+    Player player{};
+    player.addScore(2);  
+    CHECK(player.getWorstRound() == 2);
 }
 // _____________________________________________________________________________
 // readInt

@@ -11,6 +11,7 @@ TEST_CASE("Name of What is being Tested") {
     }
 }
 */
+#include <sstream>
 #include <vector>
 
 #include "doctest.h"
@@ -538,26 +539,264 @@ TEST_CASE("swapPositions") {
 // isValidPos
 // _____________________________________________________________________________
 
+TEST_CASE("isValidPos") {
+    PlayHand ph;
+
+    SUBCASE("all valid Positions") {
+        for (int i = -9; i <= 9; i++) {
+            if (i < 1 || i > 4) {
+                CHECK_FALSE(ph.isValidPos(i));
+            } else
+                CHECK(ph.isValidPos(i));
+        }
+        }
+    SUBCASE("Very invalid Positions") {
+        CHECK_FALSE(ph.isValidPos(-100));
+        CHECK_FALSE(ph.isValidPos(100));
+        CHECK_FALSE(ph.isValidPos(INT_MIN));
+        CHECK_FALSE(ph.isValidPos(INT_MAX));
+
+    }
+}
+
+
 // _____________________________________________________________________________
 // isKnown
 // _____________________________________________________________________________
+
+TEST_CASE("isKnown") {
+    PlayHand ph;
+    SUBCASE("False for all pos in new hand") {
+        for (int i = -9; i <= 9; i++) {
+            CHECK_FALSE(ph.isKnown(i));
+        }
+    }
+    SUBCASE("SetKnow changes to is Know") {
+        for (int i = -9; i <= 9; i++) {
+            if (i >= 1 && i <= 4) {
+                ph.setKnown(i,true);
+                CHECK(ph.isKnown(i));
+                ph.setKnown(i,false);
+                CHECK_FALSE(ph.isKnown(i));
+            }
+            CHECK_FALSE(ph.isKnown(i));
+
+        }
+    }
+}
 
 // _____________________________________________________________________________
 // setKnown
 // _____________________________________________________________________________
 
+TEST_CASE("setKnown") {
+    PlayHand ph;
+    SUBCASE("Set to True") {
+        for (int i = 1; i <= 4; i++) {
+            ph.setKnown(i,true);
+            if (i >= 1) {
+                for (int j = 1; j <= i; j++) {
+                    CHECK(ph.isKnown(j));
+                }
+                for (int k = 4; k > i; k--) {
+                    CHECK_FALSE(ph.isKnown(k));
+                }
+            }
+        }
+    }
+    SUBCASE("Set to false") {
+        for (int i = 1; i <= 4; i++) {
+            ph.setKnown(i,true);
+        }
+        for (int i = 1; i <= 4; i++) {
+            ph.setKnown(i,false);
+            if (i >= 1) {
+                for (int j = 1; j <= i; j++) {
+                    CHECK_FALSE(ph.isKnown(j));
+                }
+                for (int k = 4; k > i; k--) {
+                    CHECK(ph.isKnown(k));
+                }
+            }
+        }
+    }
+}
+
 // _____________________________________________________________________________
 // clear
 // _____________________________________________________________________________
+
+TEST_CASE("clear") {
+    PlayHand ph;
+
+    Card c0(Rank::Ace,Suit::Clubs);
+    Card c1(Rank::Ten,Suit::Clubs);
+    Card c2(Rank::Joker,Suit::Diamonds);
+    Card c3(Rank::King,Suit::Spades);
+    Card c4(Rank::Six,Suit::Hearts);
+
+    std::vector<Card> cards = {c1,c2,c3,c4};
+
+    SUBCASE("clear") {
+        for (int i = 1; i <= 4; i++) {
+            ph.setCard(i,cards[i - 1]);
+            CHECK_FALSE(*ph.peekCard(i) == c0);
+            }
+        ph.addCard(c1,DeckChoice::DiscardPile);
+        ph.addCard(c1,DeckChoice::DiscardPile);
+
+        CHECK(ph.mustReplace(1));
+        CHECK(ph.mustReplace(2));
+
+        ph.clear();
+        for (int i = 1; i <= 4; i++) {
+            CHECK(*ph.peekCard(i) == c0);
+        }
+        CHECK(ph.peekTemp(1) == nullptr);
+        CHECK(ph.peekTemp(2) == nullptr);
+
+        CHECK_FALSE(ph.mustReplace(1));
+        CHECK_FALSE(ph.mustReplace(2));
+    }
+}
 
 // _____________________________________________________________________________
 // printHidden
 // _____________________________________________________________________________
 
+TEST_CASE("printHidden") {
+    PlayHand ph;
+    Card c0(Rank::Ace,Suit::Clubs);
+    std::ostringstream output;
+
+    ph.addCard(c0,DeckChoice::DrawPile);
+    ph.addCard(c0,DeckChoice::DrawPile);
+
+    SUBCASE("Easy Mode false") {
+        ph.printHidden(output, false);
+        CHECK(output.str() == "[?] [?] [?] [?]\n");
+        output.str("");
+        output.clear();
+
+        ph.setKnown(1,true);
+        ph.setKnown(4,true);
+
+        ph.printHidden(output, false);
+        CHECK(output.str() == "[?] [?] [?] [?]\n");
+        output.str("");
+        output.clear();
+    }
+    SUBCASE("Easy Mode True") {
+        ph.printHidden(output, true);
+        CHECK(output.str() == "[?] [?] [?] [?]\n");
+        output.str("");
+        output.clear();
+
+        ph.setKnown(1,true);
+        ph.setKnown(4,true);
+
+        ph.printHidden(output, true);
+        CHECK(output.str() == "[Ace of Clubs] [?] [?] [Ace of Clubs]\n");
+        output.str("");
+        output.clear();
+    }
+
+}
+
 // _____________________________________________________________________________
 // printRevealed
 // _____________________________________________________________________________
 
+TEST_CASE("printRevealed") {
+    PlayHand ph;
+    Card c0(Rank::Ace,Suit::Clubs);
+    Card c1(Rank::Ten,Suit::Clubs);
+    Card c2(Rank::Joker,Suit::Diamonds);
+    Card c3(Rank::King,Suit::Spades);
+    Card c4(Rank::Six,Suit::Hearts);
+    std::ostringstream output;
+
+    ph.addCard(c0,DeckChoice::DrawPile);
+    ph.addCard(c0,DeckChoice::DrawPile);
+
+    SUBCASE("Not know") {
+        ph.printRevealed(output);
+        CHECK(output.str() == "[Ace of Clubs] [Ace of Clubs] [Ace of Clubs] [Ace of Clubs]\n");
+        output.str("");
+        output.clear();
+
+        ph.setCard(1,c1);
+        ph.setCard(2,c2);
+        ph.setCard(3,c3);
+        ph.setCard(4,c4);
+
+        ph.printRevealed(output);
+        CHECK(output.str() == "[10 of Clubs] [Joker] [King of Spades] [6 of Hearts]\n");
+        output.str("");
+        output.clear();
+    }
+    SUBCASE("Know") {
+        ph.setKnown(1,true);
+        ph.setKnown(2,true);
+        ph.setKnown(3,true);
+        ph.setKnown(4,true);
+
+        ph.printRevealed(output);
+        CHECK(output.str() == "[Ace of Clubs] [Ace of Clubs] [Ace of Clubs] [Ace of Clubs]\n");
+        output.str("");
+        output.clear();
+
+        ph.setCard(1,c1);
+        ph.setCard(2,c2);
+        ph.setCard(3,c3);
+        ph.setCard(4,c4);
+
+        ph.printRevealed(output);
+        CHECK(output.str() == "[10 of Clubs] [Joker] [King of Spades] [6 of Hearts]\n");
+        output.str("");
+        output.clear();
+    }
+}
+
 // _____________________________________________________________________________
 // handScore
 // _____________________________________________________________________________
+
+TEST_CASE("handScore") {
+    PlayHand ph;
+
+    Card c0(Rank::Ace,Suit::Clubs);
+    Card c1(Rank::Ten,Suit::Clubs);
+    Card c2(Rank::Joker,Suit::Diamonds);
+    Card c3(Rank::King,Suit::Spades);
+    Card c4(Rank::Six,Suit::Hearts);
+
+    std::vector<Card> cards = {c1,c2,c3,c4};
+
+    ph.addCard(c1,DeckChoice::DrawPile);
+    ph.addCard(c1,DeckChoice::DrawPile);
+
+    SUBCASE("Default hand") {
+        CHECK(ph.handScore() == c0.rankValue()*4);
+    }
+    SUBCASE("c1,c2,c3,c4") {
+        for (int i = 1; i <= 4; i++) {
+            ph.setCard(i,cards[i - 1]);
+        }
+        CHECK(ph.handScore() == (c1.rankValue() + c4.rankValue()));
+
+    }
+    SUBCASE("Joker = 0") {
+        ph.setCard(1,c2);
+        ph.setCard(2,c3);
+        CHECK(ph.handScore() == (c0.rankValue() + c0.rankValue()));
+    }
+    SUBCASE("Swap dones't change scores") {
+        ph.swapPositions(1,2);
+        CHECK(ph.handScore() == c0.rankValue()*4);
+    }
+    SUBCASE("Temp is unchange") {
+        CHECK(*ph.peekTemp(1) == c1);
+        CHECK(*ph.peekTemp(2) == c1);
+    }
+}

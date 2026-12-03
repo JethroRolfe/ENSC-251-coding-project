@@ -139,7 +139,6 @@ bool PlayHand::isKnown(int pos) const {
 // ayden: some kind of inverse operation? thats how i interpreted it
 void PlayHand::setKnown(int pos, bool isKnown) {
     known[pos - 1] = isKnown;
-    return;
 }
 
 void PlayHand::clear() {
@@ -153,7 +152,7 @@ void PlayHand::clear() {
     for (int k = 0; k < HAND_SIZE; k++) {
        known[k] = false; // reset all hand to not known
     }
-    return;
+
 }
 //Prints the hand as [?] [?] [?] [?]; in easy mode the known cards are revealed
 void PlayHand::printHidden(std::ostream &outs, bool easyMode) const {

@@ -26,10 +26,10 @@ add_executable(ENSC_251_coding_project
         Project/Player/player.hpp
         Project/Player/PlayHand.hpp
         Project/GameManager/GameRules.cpp
-        Project/Tests/GameManager/GameMangerTests.cpp
-        Project/Tests/GameManager/GameRulesTest.cpp
-        Project/Tests/Player/playerTest.cpp
-        Project/Tests/Player/PlayHandTest.cpp)
+        Project/GameManager/GameManager.cpp
+        Project/Player/PlayHand.cpp
+        Project/Player/player.cpp
+        Project/main.cpp)
 
 # Tests (doctest): run the ProjectTests configuration
 add_executable(ProjectTests
